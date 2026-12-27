@@ -6,7 +6,7 @@ A full-stack campus grievance management platform featuring a **no-code drag-and
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 - **Dynamic Form Builder (`@dnd-kit`)** — Admins build custom complaint forms visually with drag-and-drop ordering, live preview, and configurable fields (`text`, `textarea`, `number`, `select`, `radio`, `checkbox`, `date/time`, `file upload`, headings, and paragraphs).
 - **Runtime Validation & Schemaless Storage** — Student forms compile dynamic **Zod** schemas on the fly via `react-hook-form`, storing submissions in an extensible MongoDB `meta` map without migrations.
@@ -15,7 +15,7 @@ A full-stack campus grievance management platform featuring a **no-code drag-and
 
 ---
 
-## 🧱 Tech Stack
+## Tech Stack
 
 | Layer                  | Technologies                                                                                           |
 | :--------------------- | :----------------------------------------------------------------------------------------------------- |
@@ -26,7 +26,7 @@ A full-stack campus grievance management platform featuring a **no-code drag-and
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Option 1: Docker Compose (Recommended)
 
@@ -57,7 +57,7 @@ npm run dev
 
 ---
 
-## 🔑 Default Demo Credentials
+## Default Demo Credentials
 
 | Role        | Username           | Password     | Scope                             |
 | :---------- | :----------------- | :----------- | :-------------------------------- |
@@ -67,7 +67,7 @@ npm run dev
 
 ---
 
-## 🧪 Running Tests & Checks
+## Running Tests & Checks
 
 ```bash
 # Backend unit + Testcontainers integration tests (99 tests)
@@ -79,6 +79,6 @@ cd frontend && npm run build && npm run lint
 
 ---
 
-## 📄 License
+## License
 
 MIT
