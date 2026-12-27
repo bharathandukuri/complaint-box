@@ -15,45 +15,14 @@ A full-stack campus grievance management platform featuring a **no-code drag-and
 
 ---
 
-## 📸 Screenshots
-
-| Login Portal | Admin Dashboard (Dark) |
-| :---: | :---: |
-| ![Login](docs/screenshots/01-login.png) | ![Admin Dashboard](docs/screenshots/02-admin-dashboard.png) |
-
-| Dynamic Form Builder | Complaint Management |
-| :---: | :---: |
-| ![Form Builder](docs/screenshots/05-admin-form-builder.png) | ![Admin Complaints](docs/screenshots/03-admin-complaints.png) |
-
-| Complaint Details & Timeline | Student Dashboard |
-| :---: | :---: |
-| ![Complaint Details](docs/screenshots/04-admin-complaint-details.png) | ![Student Dashboard](docs/screenshots/09-student-dashboard.png) |
-
-| Dynamic Student Complaint Form | Mentor Dashboard |
-| :---: | :---: |
-| ![New Complaint Form](docs/screenshots/10-student-new-complaint.png) | ![Mentor Dashboard](docs/screenshots/08-mentor-dashboard.png) |
-
-| User Management | Department Management |
-| :---: | :---: |
-| ![Users](docs/screenshots/06-admin-users.png) | ![Departments](docs/screenshots/07-admin-departments.png) |
-
-<details>
-<summary>View Light Theme Screenshot</summary>
-
-![Admin Dashboard Light](docs/screenshots/11-admin-dashboard-light.png)
-
-</details>
-
----
-
 ## 🧱 Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Backend** | Spring Boot 3.5, Java 25, Spring Security 6 (Stateless JWT), Spring Data MongoDB, Bean Validation |
-| **Frontend** | React 19, TypeScript, Vite 7, Tailwind CSS v4, shadcn/ui, TanStack Query v5, `@dnd-kit`, Zod, Recharts |
-| **Database & Storage** | MongoDB 7, Local multipart file storage with MIME-type streaming |
-| **DevOps & Testing** | Docker Compose, JUnit 5, Mockito, Testcontainers (MongoDB 7) |
+| Layer                  | Technologies                                                                                           |
+| :--------------------- | :----------------------------------------------------------------------------------------------------- |
+| **Backend**            | Spring Boot 3.5, Java 25, Spring Security 6 (Stateless JWT), Spring Data MongoDB, Bean Validation      |
+| **Frontend**           | React 19, TypeScript, Vite 7, Tailwind CSS v4, shadcn/ui, TanStack Query v5, `@dnd-kit`, Zod, Recharts |
+| **Database & Storage** | MongoDB 7, Local multipart file storage with MIME-type streaming                                       |
+| **DevOps & Testing**   | Docker Compose, JUnit 5, Mockito, Testcontainers (MongoDB 7)                                           |
 
 ---
 
@@ -90,11 +59,11 @@ npm run dev
 
 ## 🔑 Default Demo Credentials
 
-| Role | Username | Password | Scope |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin` | `admin123` | Full system access & form builder |
-| **Mentor** | `mentor_cse` | `mentor123` | CSE Dept (Sections A & B) |
-| **Student** | `student_20rce001` | `student123` | CSE Dept, Section A (`20RCE001`) |
+| Role        | Username           | Password     | Scope                             |
+| :---------- | :----------------- | :----------- | :-------------------------------- |
+| **Admin**   | `admin`            | `admin123`   | Full system access & form builder |
+| **Mentor**  | `mentor_cse`       | `mentor123`  | CSE Dept (Sections A & B)         |
+| **Student** | `student_20rce001` | `student123` | CSE Dept, Section A (`20RCE001`)  |
 
 ---
 
