@@ -52,6 +52,7 @@ import { Calendar } from "@/components/ui/calendar";
 import type { Department } from "@/types/department";
 import { useAddUser, useUpdateUser } from "@/api/user";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Switch } from "@/components/ui/switch";
 import { queryClient } from "@/main";
 import type { User } from "@/types/user";
 
@@ -556,16 +557,45 @@ export default function UserDialog({
                             </Alert>
                         )}
 
+                        {type === "edit" && (
+                            <Controller
+                                control={form.control}
+                                name="banned"
+                                render={({ field }) => (
+                                    <div className="flex items-center justify-between rounded-lg border p-3 bg-muted/20">
+                                        <div>
+                                            <p className="text-sm font-medium">
+                                                Suspend Account
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                Prevent this user from signing
+                                                in
+                                            </p>
+                                        </div>
+                                        <Switch
+                                            checked={!!field.value}
+                                            onCheckedChange={field.onChange}
+                                        />
+                                    </div>
+                                )}
+                            />
+                        )}
+
                         <Button
                             className="w-full"
-                            disabled={isFileUploading && isAddingUser}
+                            disabled={
+                                isFileUploading ||
+                                isAddingUser ||
+                                isUpdatingUser
+                            }
                             type="submit"
                         >
-                            {isFileUploading &&
-                            (isAddingUser || isUpdatingUser) ? (
+                            {isFileUploading ||
+                            isAddingUser ||
+                            isUpdatingUser ? (
                                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
                             ) : (
-                                <div>Save User</div>
+                                <span>Save User</span>
                             )}
                         </Button>
                     </FieldSet>

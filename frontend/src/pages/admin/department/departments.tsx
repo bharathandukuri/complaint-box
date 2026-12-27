@@ -8,9 +8,10 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
 import type { Department } from "@/types/department";
-import type { Section } from "@/types/section";
 import { Button } from "@/components/ui/button";
 import OptionsButton from "@/components/options-button";
 import AddDepartmentDialog from "./add-department-dialog";
@@ -40,9 +41,16 @@ function Departments() {
     }
 
     return (
-        <div className="flex flex-col p-5 space-y-5">
-            <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-bold font-poppins">Departments</h1>
+        <div className="flex flex-col p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold font-poppins tracking-tight">
+                        Departments
+                    </h1>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        Manage academic departments and their class sections
+                    </p>
+                </div>
                 <AddDepartmentDialog />
             </div>
 
@@ -60,128 +68,129 @@ function Departments() {
                 setOpen={setEditDialog}
             />
 
-            <Table>
-                <TableHeader className="bg-primary">
-                    <TableRow className="hover:bg-primary">
-                        <TableHead className="text-primary-foreground font-bold">
-                            CODE
-                        </TableHead>
-                        <TableHead className="text-primary-foreground font-bold">
-                            NAME
-                        </TableHead>
-                        <TableHead className="text-primary-foreground font-bold">
-                            SECTIONS
-                        </TableHead>
-                        <TableHead className="text-primary-foreground font-bold rounded-tr-md text-right">
-                            ACTIONS
-                        </TableHead>
-                    </TableRow>
-                </TableHeader>
+            <Card className="w-full py-0 overflow-hidden">
+                <Table>
+                    <TableHeader className="bg-primary">
+                        <TableRow className="hover:bg-primary">
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                Code
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                Name
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                Sections
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins text-right">
+                                Actions
+                            </TableHead>
+                        </TableRow>
+                    </TableHeader>
 
-                <TableBody className="bg-secondary">
-                    {isDepartmentsLoading ? (
-                        <TableRow>
-                            <TableCell
-                                colSpan={4}
-                                className="py-10 text-center"
-                            >
-                                <div className="flex items-center justify-center gap-2">
-                                    <Loader2 className="animate-spin" />
-                                    Loading departments...
-                                </div>
-                            </TableCell>
-                        </TableRow>
-                    ) : departmentsError ? (
-                        <TableRow>
-                            <TableCell
-                                colSpan={4}
-                                className="py-10 text-center text-red-500 space-y-4"
-                            >
-                                <div>
-                                    {departmentsError.response?.data.message ??
-                                        departmentsError.message}
-                                </div>
-                                <Button onClick={() => fetchDepartments()}>
-                                    Retry
-                                </Button>
-                            </TableCell>
-                        </TableRow>
-                    ) : departments.length === 0 ? (
-                        <TableRow>
-                            <TableCell
-                                colSpan={4}
-                                className="py-12 text-center text-muted-foreground"
-                            >
-                                No departments found.
-                            </TableCell>
-                        </TableRow>
-                    ) : (
-                        departments.map((department, index) => (
-                            <DepartmentRow
-                                onEdit={onEdit}
-                                onDelete={onDelete}
-                                key={index}
-                                department={department}
-                            />
-                        ))
-                    )}
-                </TableBody>
-            </Table>
+                    <TableBody>
+                        {isDepartmentsLoading ? (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={4}
+                                    className="py-10 text-center"
+                                >
+                                    <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                                        <Loader2 className="animate-spin w-4 h-4" />
+                                        Loading departments...
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ) : departmentsError ? (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={4}
+                                    className="py-10 text-center"
+                                >
+                                    <div className="flex flex-col items-center gap-3 text-destructive text-sm">
+                                        <span>
+                                            {departmentsError.response?.data
+                                                .message ??
+                                                departmentsError.message}
+                                        </span>
+                                        <Button
+                                            size="sm"
+                                            onClick={() => fetchDepartments()}
+                                        >
+                                            Retry
+                                        </Button>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ) : departments.length === 0 ? (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={4}
+                                    className="py-12 text-center text-muted-foreground"
+                                >
+                                    No departments found.
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            departments.map((department) => (
+                                <TableRow key={department.code}>
+                                    <TableCell className="font-semibold">
+                                        <Badge variant="outline">
+                                            {department.code}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="font-medium">
+                                        {department.name}
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {department.sections?.length ? (
+                                                department.sections.map((s) => (
+                                                    <Badge
+                                                        key={s.name}
+                                                        variant="outline"
+                                                        className="bg-muted/50"
+                                                    >
+                                                        Section {s.name}
+                                                    </Badge>
+                                                ))
+                                            ) : (
+                                                <span className="text-xs text-muted-foreground">
+                                                    No sections
+                                                </span>
+                                            )}
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <OptionsButton
+                                            loading={false}
+                                            options={[
+                                                {
+                                                    name: "Edit",
+                                                    icon: (
+                                                        <Pencil className="w-4 h-4" />
+                                                    ),
+                                                    handler: () =>
+                                                        onEdit(department),
+                                                },
+                                                {
+                                                    name: "Delete",
+                                                    icon: (
+                                                        <Trash2 className="w-4 h-4 text-destructive" />
+                                                    ),
+                                                    handler: () =>
+                                                        onDelete(department),
+                                                },
+                                            ]}
+                                        />
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </Card>
         </div>
     );
-}
-
-function DepartmentRow({
-    department,
-    onEdit,
-    onDelete,
-}: {
-    department: Department;
-    onEdit: (department: Department) => void;
-    onDelete: (department: Department) => void;
-}) {
-    const sectionSize = department.sections.length;
-    const allSections = department.sections ?? [];
-
-    const chunked: Section[][] = [];
-    for (let i = 0; i < allSections.length; i += sectionSize) {
-        chunked.push(allSections.slice(i, i + sectionSize));
-    }
-
-    return chunked.map((group, index) => (
-        <>
-            <TableRow key={`${department.name}-${index}`}>
-                <TableCell>{index === 0 ? department.code : ""}</TableCell>
-                <TableCell>{index === 0 ? department.name : ""}</TableCell>
-                <TableCell>{group.map((s) => s.name).join(", ")}</TableCell>
-                <TableCell className="text-right">
-                    {index === 0 && (
-                        <OptionsButton
-                            loading={false}
-                            options={[
-                                {
-                                    name: "Edit",
-                                    icon: <Pencil className="w-4 h-4" />,
-                                    handler: () => {
-                                        onEdit(department);
-                                    },
-                                },
-                                {
-                                    name: "Delete",
-                                    icon: (
-                                        <Trash2 className="w-4 h-4 text-red-500" />
-                                    ),
-                                    handler: () => {
-                                        onDelete(department);
-                                    },
-                                },
-                            ]}
-                        />
-                    )}
-                </TableCell>
-            </TableRow>
-        </>
-    ));
 }
 
 export default Departments;

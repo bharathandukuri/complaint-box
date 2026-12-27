@@ -497,18 +497,49 @@ export default function FormBuilder({
         setShow(e);
       }}
     >
-      <DialogHeader></DialogHeader>
       <DialogContent
         showCloseButton={false}
-        className="p-0 overflow-hidden gap-0"
+        className="p-0 overflow-hidden gap-0 flex flex-col"
         style={{
-          width: "98vw",
-          maxWidth: "98vw",
-          height: "95vh",
-          maxHeight: "95vh",
+          width: "96vw",
+          maxWidth: "96vw",
+          height: "92vh",
+          maxHeight: "92vh",
         }}
       >
-        <div className="flex flex-col bg-background gap-4">
+        <DialogHeader className="px-4 py-3 border-b bg-background flex flex-row items-center justify-between space-y-0">
+          <DialogTitle className="text-base font-semibold">
+            {form ? `Edit Form: ${form.title}` : "New Complaint Type"}
+          </DialogTitle>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (show) {
+                  setShow(false);
+                }
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={isSubmitting}
+              size="sm"
+              onClick={() => {
+                onSave({
+                  title,
+                  description,
+                  fields,
+                  onSubmit: () => {},
+                });
+              }}
+            >
+              {isSubmitting ? "Saving..." : "Save Form"}
+            </Button>
+          </div>
+        </DialogHeader>
+        <div className="flex flex-col flex-1 min-h-0 bg-background">
           {deleteOpen && (
             <SimpleDialog
               open={deleteOpen}
@@ -883,9 +914,9 @@ export default function FormBuilder({
             />
           )}
 
-          <div className="grid flex-1 grid-cols-12 overflow-hidden h-[calc(95vh-60px)]">
-            <aside className="col-span-2 border-r bg-background flex flex-col">
-              <ScrollArea className="h-[calc(95vh-60px)]">
+          <div className="grid flex-1 grid-cols-12 overflow-hidden h-full">
+            <aside className="col-span-2 border-r bg-background flex flex-col min-h-0">
+              <ScrollArea className="h-full">
                 <div className="p-3 space-y-4">
                   <section>
                     <h3 className="mb-2 text-[9px] font-bold uppercase tracking-tighter text-muted-foreground">
@@ -931,13 +962,13 @@ export default function FormBuilder({
               </ScrollArea>
             </aside>
 
-            <main className="col-span-5 bg-muted/30 border-r flex flex-col">
+            <main className="col-span-5 bg-muted/30 border-r flex flex-col min-h-0">
               <div className="px-4 py-2 border-b bg-background/50">
                 <h3 className="text-[10px] font-semibold text-muted-foreground uppercase">
                   Canvas
                 </h3>
               </div>
-              <ScrollArea className="h-[calc(95vh-92px)]">
+              <ScrollArea className="flex-1 min-h-0">
                 <div className="p-4">
                   <Card className="shadow-none border-dashed bg-background">
                     <CardContent className="p-4 space-y-4">
@@ -1003,13 +1034,13 @@ export default function FormBuilder({
               </ScrollArea>
             </main>
 
-            <aside className="col-span-5 bg-muted/30 flex flex-col">
+            <aside className="col-span-5 bg-muted/30 flex flex-col min-h-0">
               <div className="px-4 py-2 border-b bg-background/50">
                 <h3 className="text-[10px] font-semibold text-muted-foreground uppercase">
                   Preview
                 </h3>
               </div>
-              <ScrollArea className="h-[calc(95vh-93px)]">
+              <ScrollArea className="flex-1 min-h-0">
                 <div className="p-4">
                   <Card className="shadow-sm bg-background">
                     <CardContent className="p-4">
@@ -1029,39 +1060,6 @@ export default function FormBuilder({
             </aside>
           </div>
         </div>
-        <footer className="w-full flex justify-between gap-3 px-4 py-2 border-t bg-background items-center">
-          <div>
-            <DialogTitle>New Complaint Type</DialogTitle>
-          </div>
-
-          <div className="flex flex-row gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (show) {
-                  setShow(false);
-                }
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              disabled={isSubmitting}
-              size="sm"
-              onClick={() => {
-                onSave({
-                  title,
-                  description,
-                  fields,
-                  onSubmit: () => {},
-                });
-              }}
-            >
-              Save
-            </Button>
-          </div>
-        </footer>
       </DialogContent>
     </Dialog>
   );

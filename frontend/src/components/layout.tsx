@@ -1,6 +1,6 @@
-import React, { type ReactNode } from "react";
+import React, { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { PanelLeft, Sun, Moon, Loader2, LogOut, UserIcon } from "lucide-react";
+import { PanelLeft, Sun, Moon, Loader2, LogOut } from "lucide-react";
 
 import { Sidebar, SidebarFooter, SidebarHeader } from "@/components/ui/sidebar";
 import {
@@ -28,6 +28,7 @@ import {useGetUserData} from "@/api/user.ts";
 interface UserData {
     name: string;
     email: string;
+    role?: string;
     profilePic?: string;
 }
 
@@ -45,31 +46,34 @@ export function ProfileMenu({
         window.location.reload();
     };
 
+    const initials = user?.name
+        ? user.name
+              .split(" ")
+              .map((p) => p.charAt(0))
+              .slice(0, 2)
+              .join("")
+              .toUpperCase()
+        : "?";
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full">
-                    {user?.profilePic ? (
-                        <Avatar className="h-8 w-8">
-                            <AvatarImage
-                                src={user.profilePic}
-                                alt={user.name}
-                            />
-                            <AvatarFallback>
-                                {user.name ? (
-                                    user.name.charAt(0)
-                                ) : (
-                                    <UserIcon className="h-4 w-4" />
-                                )}
-                            </AvatarFallback>
-                        </Avatar>
-                    ) : (
-                        <UserIcon className="h-5 w-5" />
-                    )}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="rounded-full"
+                    aria-label="Open profile menu"
+                >
+                    <Avatar className="h-8 w-8 border">
+                        <AvatarImage src={user?.profilePic} alt={user?.name} />
+                        <AvatarFallback className="text-xs font-semibold bg-primary/15 text-primary">
+                            {initials}
+                        </AvatarFallback>
+                    </Avatar>
                 </Button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent className="w-72 p-2">
+            <DropdownMenuContent align="end" className="w-72 p-2">
                 {isLoading ? (
                     <div className="flex items-center justify-center py-6">
                         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -77,22 +81,27 @@ export function ProfileMenu({
                 ) : user ? (
                     <>
                         <DropdownMenuLabel className="flex items-center gap-3 p-3">
-                            <Avatar className="h-12 w-12">
+                            <Avatar className="h-11 w-11 border">
                                 <AvatarImage
                                     src={user.profilePic}
                                     alt={user.name}
                                 />
-                                <AvatarFallback className="text-lg font-semibold">
-                                    {user.name ? user.name.charAt(0) : "?"}
+                                <AvatarFallback className="text-base font-semibold bg-primary/15 text-primary">
+                                    {initials}
                                 </AvatarFallback>
                             </Avatar>
-                            <div className="flex flex-col">
-                                <span className="font-semibold text-base">
+                            <div className="flex flex-col min-w-0">
+                                <span className="font-semibold text-sm truncate">
                                     {user.name}
                                 </span>
-                                <span className="text-sm text-muted-foreground">
+                                <span className="text-xs text-muted-foreground truncate">
                                     {user.email}
                                 </span>
+                                {user.role && (
+                                    <span className="mt-1 inline-flex w-fit items-center rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                                        {user.role}
+                                    </span>
+                                )}
                             </div>
                         </DropdownMenuLabel>
 
@@ -100,7 +109,7 @@ export function ProfileMenu({
 
                         <DropdownMenuItem
                             onClick={handleLogout}
-                            className="cursor-pointer"
+                            className="cursor-pointer text-destructive focus:text-destructive"
                         >
                             <LogOut className="mr-2 h-4 w-4" /> Logout
                         </DropdownMenuItem>
@@ -155,44 +164,36 @@ export function SidebarLinks({ links }: { links: SidebarLink[] }) {
                             key={normalizedPath}
                             to={normalizedPath}
                             aria-current={active ? "page" : undefined}
-                            className={`relative flex items-center gap-3 px-3 py-2 rounded-md transition-colors text-sm font-medium
+                            className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors text-sm font-medium
                                 ${
                                     active
-                                        ? "text-primary"
-                                        : "text-muted-foreground hover:text-primary"
+                                        ? "bg-primary/10 text-primary"
+                                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                                 }`}
                         >
                             <span
                                 aria-hidden
-                                className={`absolute left-0 top-1/2 -translate-y-1/2 h-6 w-0.5 rounded-full bg-primary transition-opacity
+                                className={`absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-full bg-primary transition-opacity
                                     ${
                                         active
                                             ? "opacity-100"
-                                            : "opacity-0 hover:opacity-60"
+                                            : "opacity-0 group-hover:opacity-50"
                                     }`}
                             />
 
                             <span
-                                className={`flex items-center justify-center w-5 h-5 transition-colors
+                                className={`flex items-center justify-center w-4 h-4 transition-colors
                                     ${
                                         active
                                             ? "text-primary"
-                                            : "text-muted-foreground"
+                                            : "text-muted-foreground group-hover:text-foreground"
                                     }`}
                                 aria-hidden
                             >
                                 {link.icon}
                             </span>
 
-                            <span
-                                className={`${
-                                    active
-                                        ? "text-primary"
-                                        : "text-muted-foreground"
-                                }`}
-                            >
-                                {link.name}
-                            </span>
+                            <span>{link.name}</span>
                         </Link>
                     );
                 })}
@@ -219,14 +220,22 @@ export default function Layout({
 
     const { data, isLoading } = useGetUserData();
     const location = useLocation();
+    const [mobileOpen, setMobileOpen] = useState(false);
 
-    const getMobileLinkClasses = (currentPath: string, linkPath: string) =>
-        cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2 transition-all text-sm font-medium",
-            currentPath === linkPath
-                ? "text-sidebar-primary"
-                : "text-sidebar-foreground hover:text-sidebar-accent"
+    const getMobileLinkClasses = (currentPath: string, linkPath: string) => {
+        const normCurrent = currentPath.endsWith("/")
+            ? currentPath.slice(0, -1)
+            : currentPath;
+        const normLink = linkPath.endsWith("/")
+            ? linkPath.slice(0, -1)
+            : linkPath;
+        return cn(
+            "flex items-center gap-3 rounded-lg px-3 py-2.5 transition-all text-sm font-medium",
+            normCurrent === normLink
+                ? "bg-primary/10 text-sidebar-primary"
+                : "text-sidebar-foreground hover:bg-muted/60"
         );
+    };
 
     const footerContent = footer && (
         <footer className="border-t border-muted/30 bg-muted/20 px-4 py-3 text-sm text-muted-foreground text-center lg:px-6">
@@ -259,10 +268,10 @@ export default function Layout({
                 <SidebarFooter className="p-0">{footerContent}</SidebarFooter>
             </Sidebar>
 
-            <div className="flex flex-col">
-                <header className="flex h-14 items-center justify-between border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
-                    <div className="flex items-center gap-2">
-                        <Sheet>
+            <div className="flex flex-col min-w-0">
+                <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-background/95 backdrop-blur px-4 lg:h-[60px] lg:px-6">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                             <SheetTrigger asChild className="md:hidden">
                                 <Button
                                     variant="ghost"
@@ -278,11 +287,12 @@ export default function Layout({
 
                             <SheetContent
                                 side="left"
-                                className="flex flex-col w-64 bg-sidebar text-sidebar-foreground"
+                                className="flex flex-col w-64 p-4 bg-sidebar text-sidebar-foreground"
                             >
                                 <Link
                                     to={rootPath}
-                                    className="flex items-center gap-2 text-lg font-semibold mb-4 font-poppins"
+                                    onClick={() => setMobileOpen(false)}
+                                    className="flex items-center gap-2 text-lg font-semibold mb-4 font-poppins px-2"
                                 >
                                     <span className="text-xl font-bold text-sidebar-primary">
                                         Complaint
@@ -292,17 +302,18 @@ export default function Layout({
                                     </span>
                                 </Link>
 
-                                <nav className="grid gap-2 text-lg font-medium">
+                                <nav className="grid gap-1 text-base font-medium flex-1">
                                     {links.map((link) => (
                                         <Link
                                             key={link.name}
                                             to={link.path}
+                                            onClick={() => setMobileOpen(false)}
                                             className={getMobileLinkClasses(
                                                 location.pathname,
                                                 link.path
                                             )}
                                         >
-                                            <span className="flex items-center justify-center w-5 h-5">
+                                            <span className="flex items-center justify-center w-4 h-4">
                                                 {link.icon}
                                             </span>
                                             <span>{link.name}</span>
@@ -310,25 +321,25 @@ export default function Layout({
                                     ))}
                                 </nav>
 
-                                <SheetFooter>{footerContent}</SheetFooter>
+                                <SheetFooter className="p-0">{footerContent}</SheetFooter>
                             </SheetContent>
                         </Sheet>
 
                         <h1
-                            className="text-lg font-semibold truncate max-w-[150px] sm:max-w-[200px] md:max-w-[250px] lg:max-w-xs"
-                            title={data ? "Hello! " + data.name : name}
+                            className="text-base sm:text-lg font-semibold truncate"
+                            title={data ? "Hello, " + data.name : name}
                         >
-                            {data ? "Hello! " + data.name : name}
+                            {data ? "Hello, " + data.name : name}
                         </h1>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                         <ThemeSwitch />
                         <ProfileMenu user={data} isLoading={isLoading} />
                     </div>
                 </header>
 
-                <main className="flex-1 overflow-auto p-4 lg:p-6">
+                <main className="flex-1 overflow-auto bg-muted/20">
                     {children}
                 </main>
             </div>

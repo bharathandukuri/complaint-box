@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Table,
@@ -7,7 +8,8 @@ import {
     TableHead,
     TableCell,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/status-badge";
 import type { Complaint } from "@/types/complaint";
 
 export default function RecentComplaintsTable({
@@ -15,61 +17,65 @@ export default function RecentComplaintsTable({
 }: {
     recentComplaints: Complaint[];
 }) {
+    const navigate = useNavigate();
+
     if (!recentComplaints || recentComplaints.length === 0) {
         return (
-            <Card>
+            <Card className="rounded-2xl shadow-md">
                 <CardHeader>
-                    <CardTitle>Recent Complaints</CardTitle>
+                    <CardTitle className="text-lg">Recent Complaints</CardTitle>
                 </CardHeader>
-                <CardContent className="py-6 text-center text-muted-foreground">
-                    No recent complaints
+                <CardContent className="py-8 text-center text-muted-foreground text-sm">
+                    No recent complaints filed yet.
                 </CardContent>
             </Card>
         );
     }
 
     return (
-        <div className="w-full">
-            <h2>Recent Complaints</h2>
+        <Card className="w-full rounded-2xl shadow-md py-0 overflow-hidden gap-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b">
+                <h2 className="text-lg font-semibold">Recent Complaints</h2>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => navigate("/student/complaints")}
+                >
+                    View all
+                </Button>
+            </div>
             <Table>
-                <TableHeader className="bg-primary rounded-t-2xl">
-                    <TableRow>
-                        <TableHead className="text-primary-foreground font-bold">
+                <TableHeader className="bg-primary">
+                    <TableRow className="hover:bg-primary">
+                        <TableHead className="text-primary-foreground font-bold font-poppins">
                             Title
                         </TableHead>
-                        <TableHead className="text-primary-foreground font-bold">
+                        <TableHead className="text-primary-foreground font-bold font-poppins">
                             Status
                         </TableHead>
-
-                        <TableHead className="text-primary-foreground font-bold">
+                        <TableHead className="text-primary-foreground font-bold font-poppins text-right">
                             Created At
                         </TableHead>
                     </TableRow>
                 </TableHeader>
-                <TableBody className="bg-secondary border-border border">
+                <TableBody>
                     {recentComplaints.map((c) => (
                         <TableRow key={c.id}>
-                            <TableCell>{c.title}</TableCell>
-                            <TableCell>
-                                <Badge
-                                    variant={
-                                        c.status === "RESOLVED"
-                                            ? "default"
-                                            : c.status === "REJECTED"
-                                              ? "destructive"
-                                              : "outline"
-                                    }
-                                >
-                                    {c.status}
-                                </Badge>
+                            <TableCell className="font-medium max-w-[360px] truncate">
+                                {c.title}
                             </TableCell>
                             <TableCell>
-                                {new Date(c.createdAt).toLocaleDateString()}
+                                <StatusBadge status={c.status} />
+                            </TableCell>
+                            <TableCell className="text-right text-sm text-muted-foreground">
+                                {c.createdAt
+                                    ? new Date(c.createdAt).toLocaleDateString()
+                                    : "-"}
                             </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
             </Table>
-        </div>
+        </Card>
     );
 }

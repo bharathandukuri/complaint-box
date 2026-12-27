@@ -6,6 +6,7 @@ import User from "./user/users";
 import Departments from "./department/departments";
 import ComplaintsPage from "./complaint/complaints";
 import ComplaintTypes from "./complaint-type/complaint-types";
+import AdminDashboard from "./dashboard/dashboard";
 
 function AdminLayout() {
     const adminLinks: SidebarLink[] = [
@@ -13,7 +14,7 @@ function AdminLayout() {
             name: "Dashboard",
             icon: <Home className="w-4 h-4" />,
             path: "/admin/",
-            element: <div>Dashboard</div>,
+            element: <AdminDashboard />,
         },
         {
             name: "Department",

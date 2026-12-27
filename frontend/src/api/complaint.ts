@@ -36,7 +36,7 @@ export function useGetStudentComplaints() {
 export type SubmitComplaintPayload = Pick<
     Complaint,
     "complaintTypeId" | "title" | "description" | "meta"
->;
+> & { anonymous?: boolean };
 
 export async function submitComplaint(complaint: SubmitComplaintPayload) {
     const jwt = getJWT();

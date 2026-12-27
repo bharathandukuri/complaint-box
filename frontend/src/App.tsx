@@ -8,7 +8,7 @@ import MentorLayout from "./pages/mentor/mentor-layout";
 
 function App() {
     return (
-        <div className="h-screen w-screen">
+        <div className="min-h-screen w-full">
             <Toaster />
             <Routes>
                 <Route element={<ProtectedRoutes />}>

@@ -41,6 +41,20 @@ public class ComplaintService {
         Long complaintId = sequenceGenerator.incrementSequence(Complaint.sequenceName);
         complaint.setId(complaintId);
 
+        if (!complaint.isAnonymous()) {
+            complaint.setRaisedBy(user.getStudentDetails().getRollNumber());
+        }
+        complaint.setRaisedFromDepartment(user.getStudentDetails().getDepartment());
+        complaint.setRaisedFromSection(user.getStudentDetails().getSection());
+        if (complaint.getCreatedAt() == null) {
+            complaint.setCreatedAt(new Date());
+        }
+        if (complaint.getUpdatedAt() == null) {
+            complaint.setUpdatedAt(complaint.getCreatedAt());
+        }
+
+        Complaint savedComplaint = complaintRepository.save(complaint);
+
         if (user.getComplaintDetails() == null) {
             user.setComplaintDetails(new ComplaintDetails());
         }
@@ -54,23 +68,17 @@ public class ComplaintService {
             recentList = new ArrayList<>();
         }
 
-        recentList.add(0, complaint);
+        recentList.add(0, savedComplaint);
 
         if (recentList.size() > 10) {
-            recentList = recentList.subList(0, 10);
+            recentList = new ArrayList<>(recentList.subList(0, 10));
         }
 
         complaintDetails.setRecentComplaints(recentList);
         user.setComplaintDetails(complaintDetails);
         userRepository.save(user);
 
-        if (!complaint.isAnonymous()) {
-            complaint.setRaisedBy(user.getStudentDetails().getRollNumber());
-        }
-        complaint.setRaisedFromDepartment(user.getStudentDetails().getDepartment());
-        complaint.setRaisedFromSection(user.getStudentDetails().getSection());
-
-        return complaintRepository.save(complaint);
+        return savedComplaint;
     }
 
     public void deleteComplaint(Long complaintId, User user) {
@@ -90,25 +98,34 @@ public class ComplaintService {
         complaintRepository.delete(complaint);
 
         if (isOwner && user.getComplaintDetails() != null) {
-            var details = user.getComplaintDetails();
-
-            details.setTotalComplaints(Math.max(0, details.getTotalComplaints() - 1));
-
-            if (complaint.getStatus() != null) {
-                switch (complaint.getStatus()) {
-                    case PENDING -> details.setTotalPending(Math.max(0, details.getTotalPending() - 1));
-                    case IN_PROGRESS -> details.setTotalInProgress(Math.max(0, details.getTotalInProgress() - 1));
-                    case RESOLVED -> details.setTotalResolved(Math.max(0, details.getTotalResolved() - 1));
-                    case REJECTED -> details.setTotalRejected(Math.max(0, details.getTotalRejected() - 1));
-                    case ESCALATED -> details.setTotalEscalated(Math.max(0, details.getTotalEscalated() - 1));
-                }
-            }
-
-            if (details.getRecentComplaints() != null) {
-                details.getRecentComplaints().removeIf(c -> c.getId().equals(complaintId));
-            }
-
+            decrementStudentCounters(user, complaint);
             userRepository.save(user);
+        } else if (!isOwner && complaint.getRaisedBy() != null) {
+            userRepository.findByStudentDetailsRollNumber(complaint.getRaisedBy()).ifPresent(student -> {
+                if (student.getComplaintDetails() != null) {
+                    decrementStudentCounters(student, complaint);
+                    userRepository.save(student);
+                }
+            });
+        }
+    }
+
+    private void decrementStudentCounters(User student, Complaint complaint) {
+        var details = student.getComplaintDetails();
+        details.setTotalComplaints(Math.max(0, details.getTotalComplaints() - 1));
+
+        if (complaint.getStatus() != null) {
+            switch (complaint.getStatus()) {
+                case PENDING -> details.setTotalPending(Math.max(0, details.getTotalPending() - 1));
+                case IN_PROGRESS -> details.setTotalInProgress(Math.max(0, details.getTotalInProgress() - 1));
+                case RESOLVED -> details.setTotalResolved(Math.max(0, details.getTotalResolved() - 1));
+                case REJECTED -> details.setTotalRejected(Math.max(0, details.getTotalRejected() - 1));
+                case ESCALATED -> details.setTotalEscalated(Math.max(0, details.getTotalEscalated() - 1));
+            }
+        }
+
+        if (details.getRecentComplaints() != null) {
+            details.getRecentComplaints().removeIf(c -> complaint.getId().equals(c.getId()));
         }
     }
 
@@ -126,6 +143,7 @@ public class ComplaintService {
     }
 
     public Complaint addAction(Long complaintId, ComplaintAction action, User user) {
+        action.setComplaintID(complaintId);
         action.setPerformedAt(new Date());
 
         if (user.getRole() == Role.ADMIN) {
@@ -153,27 +171,30 @@ public class ComplaintService {
         } else {
             complaint.setActions(new ArrayList<>(List.of(action)));
         }
+        complaint.setUpdatedAt(new Date());
 
-        if (complaint.getRaisedBy() != null) {
-            var userOpt = userRepository.findByStudentDetailsRollNumber(complaint.getRaisedBy());
+        Complaint savedComplaint = complaintRepository.save(complaint);
+
+        if (savedComplaint.getRaisedBy() != null) {
+            var userOpt = userRepository.findByStudentDetailsRollNumber(savedComplaint.getRaisedBy());
             if (userOpt.isPresent()) {
                 User student = userOpt.get();
                 if (student.getComplaintDetails() == null) {
-                    student.setComplaintDetails(new ComplaintDetails(0, 0, 0, 0, 0, 0, null));
+                    student.setComplaintDetails(new ComplaintDetails(0, 0, 0, 0, 0, 0, new ArrayList<>()));
                 }
                 var details = student.getComplaintDetails();
 
                 if (oldStatus != null) {
                     switch (oldStatus) {
-                        case PENDING -> details.setTotalPending(details.getTotalPending() - 1);
-                        case IN_PROGRESS -> details.setTotalInProgress(details.getTotalInProgress() - 1);
-                        case RESOLVED -> details.setTotalResolved(details.getTotalResolved() - 1);
-                        case REJECTED -> details.setTotalRejected(details.getTotalRejected() - 1);
-                        case ESCALATED -> details.setTotalEscalated(details.getTotalEscalated() - 1);
+                        case PENDING -> details.setTotalPending(Math.max(0, details.getTotalPending() - 1));
+                        case IN_PROGRESS -> details.setTotalInProgress(Math.max(0, details.getTotalInProgress() - 1));
+                        case RESOLVED -> details.setTotalResolved(Math.max(0, details.getTotalResolved() - 1));
+                        case REJECTED -> details.setTotalRejected(Math.max(0, details.getTotalRejected() - 1));
+                        case ESCALATED -> details.setTotalEscalated(Math.max(0, details.getTotalEscalated() - 1));
                     }
                 }
 
-                switch (complaint.getStatus()) {
+                switch (savedComplaint.getStatus()) {
                     case PENDING -> details.setTotalPending(details.getTotalPending() + 1);
                     case IN_PROGRESS -> details.setTotalInProgress(details.getTotalInProgress() + 1);
                     case RESOLVED -> details.setTotalResolved(details.getTotalResolved() + 1);
@@ -182,12 +203,13 @@ public class ComplaintService {
                 }
 
                 var recentList = details.getRecentComplaints();
-                if (recentList == null)
+                if (recentList == null) {
                     recentList = new ArrayList<>();
-                if (!recentList.contains(complaint)) {
-                    recentList.add(0, complaint);
-                    if (recentList.size() > 10)
-                        recentList = recentList.subList(0, 10);
+                }
+                recentList.removeIf(c -> complaintId.equals(c.getId()));
+                recentList.add(0, savedComplaint);
+                if (recentList.size() > 10) {
+                    recentList = new ArrayList<>(recentList.subList(0, 10));
                 }
                 details.setRecentComplaints(recentList);
 
@@ -196,7 +218,7 @@ public class ComplaintService {
             }
         }
 
-        return complaintRepository.save(complaint);
+        return savedComplaint;
     }
 
     public List<ComplaintAction> getActionsByComplaintId(Long complaintId) {

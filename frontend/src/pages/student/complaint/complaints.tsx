@@ -9,12 +9,12 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Eye, Loader2, Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card } from "@/components/ui/card";
+import { Eye, Loader2, Plus, Trash2 } from "lucide-react";
 import OptionsButton from "@/components/options-button";
-import type { Complaint, ComplaintAction } from "@/types/complaint";
+import type { Complaint } from "@/types/complaint";
 import { useDeleteComplaint, useGetStudentComplaints } from "@/api/complaint";
+import { useGetComplaintTypes } from "@/api/complaint-type";
 import {
     Dialog,
     DialogContent,
@@ -22,7 +22,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StatusBadge } from "@/components/status-badge";
+import { ComplaintDetailsDialog } from "@/components/complaint-details-dialog";
+import { queryClient } from "@/main";
 import { toast } from "sonner";
 
 function Complaints() {
@@ -34,199 +36,45 @@ function Complaints() {
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
 
     const { data, isLoading, isError, refetch } = useGetStudentComplaints();
+    const { data: complaintTypes = [] } = useGetComplaintTypes();
     const deleteMutation = useDeleteComplaint();
 
     return (
-        <div className="flex flex-col p-5 space-y-5">
+        <div className="flex flex-col p-5 sm:p-6 space-y-5">
             {open && <NewComplaintForm open={open} setOpen={setOpen} />}
-            <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-bold font-poppins">Users</h1>
-                <Button onClick={() => setOpen(true)}>New Complaint</Button>
+            <div className="flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold font-poppins tracking-tight">
+                        My Complaints
+                    </h1>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        Submit new grievances and track resolution updates
+                    </p>
+                </div>
+                <Button onClick={() => setOpen(true)} className="gap-2">
+                    <Plus className="w-4 h-4" />
+                    New Complaint
+                </Button>
             </div>
 
-            <Dialog
+            <ComplaintDetailsDialog
+                complaint={selectedComplaint}
                 open={openViewDialog}
-                onOpenChange={(open) => !open && setOpenViewDialog(false)}
-            >
-                <DialogContent className="w-full max-w-none sm:max-w-5xl h-full max-h-[90vh] overflow-auto scrollbar">
-                    <DialogHeader>
-                        <DialogTitle>Complaint Details</DialogTitle>
-                    </DialogHeader>
-
-                    {selectedComplaint && (
-                        <div className="space-y-6">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Basic Information</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-2">
-                                    <p>
-                                        <span className="font-semibold">
-                                            Title:{" "}
-                                        </span>
-                                        {selectedComplaint.title}
-                                    </p>
-                                    <p>
-                                        <span className="font-semibold">
-                                            Description:{" "}
-                                        </span>
-                                        {selectedComplaint.description}
-                                    </p>
-                                    <p>
-                                        <span className="font-semibold">
-                                            Status:{" "}
-                                        </span>
-                                        <Badge
-                                            variant={
-                                                selectedComplaint.status ===
-                                                "RESOLVED"
-                                                    ? "default"
-                                                    : selectedComplaint.status ===
-                                                        "REJECTED"
-                                                      ? "destructive"
-                                                      : "outline"
-                                            }
-                                        >
-                                            {selectedComplaint.status}
-                                        </Badge>
-                                    </p>
-                                    <p>
-                                        <span className="font-semibold">
-                                            Created At:{" "}
-                                        </span>
-                                        {new Date(
-                                            selectedComplaint.createdAt,
-                                        ).toLocaleString()}
-                                    </p>
-                                    <p>
-                                        <span className="font-semibold">
-                                            Last Updated:{" "}
-                                        </span>
-                                        {new Date(
-                                            selectedComplaint.updatedAt,
-                                        ).toLocaleString()}
-                                    </p>
-                                </CardContent>
-                            </Card>
-
-                            {selectedComplaint.actions?.length > 0 && (
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle>Actions Taken</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <ScrollArea className="max-h-60">
-                                            <div className="space-y-3">
-                                                {selectedComplaint.actions.map(
-                                                    (
-                                                        action: ComplaintAction,
-                                                        idx: number,
-                                                    ) => (
-                                                        <Card key={idx}>
-                                                            <CardContent className="space-y-1">
-                                                                <p>
-                                                                    <span className="font-semibold">
-                                                                        Action:{" "}
-                                                                    </span>
-                                                                    {
-                                                                        action.actionType
-                                                                    }
-                                                                </p>
-                                                                <p>
-                                                                    <span className="font-semibold">
-                                                                        Remarks:{" "}
-                                                                    </span>
-                                                                    {action.remarks ||
-                                                                        "-"}
-                                                                </p>
-                                                                <p>
-                                                                    <span className="font-semibold">
-                                                                        By User
-                                                                        ID:{" "}
-                                                                    </span>
-                                                                    {
-                                                                        action.performedBy
-                                                                    }
-                                                                </p>
-                                                                <p>
-                                                                    <span className="font-semibold">
-                                                                        Timestamp:{" "}
-                                                                    </span>
-                                                                    {new Date(
-                                                                        action.performedAt,
-                                                                    ).toLocaleString()}
-                                                                </p>
-                                                            </CardContent>
-                                                        </Card>
-                                                    ),
-                                                )}
-                                            </div>
-                                        </ScrollArea>
-                                    </CardContent>
-                                </Card>
-                            )}
-
-                            {selectedComplaint.meta && (
-                                <Card className="overflow-auto">
-                                    <CardHeader>
-                                        <CardTitle>Metadata</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <ScrollArea className="max-h-48">
-                                            <Table>
-                                                <TableBody>
-                                                    {selectedComplaint.meta &&
-                                                        Object.entries(
-                                                            selectedComplaint.meta,
-                                                        ).map(
-                                                            ([key, value]) => (
-                                                                <TableRow
-                                                                    key={key}
-                                                                >
-                                                                    <TableCell className="font-semibold w-1/3">
-                                                                        {key}
-                                                                    </TableCell>
-                                                                    <TableCell>
-                                                                        {typeof value ===
-                                                                            "object" &&
-                                                                        value !==
-                                                                            null
-                                                                            ? JSON.stringify(
-                                                                                  value,
-                                                                              )
-                                                                            : (value as React.ReactNode)}
-                                                                    </TableCell>
-                                                                </TableRow>
-                                                            ),
-                                                        )}
-                                                </TableBody>
-                                            </Table>
-                                        </ScrollArea>
-                                    </CardContent>
-                                </Card>
-                            )}
-                        </div>
-                    )}
-
-                    <DialogFooter>
-                        <Button onClick={() => setOpenViewDialog(false)}>
-                            Close
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                onOpenChange={(isOpen) => !isOpen && setOpenViewDialog(false)}
+                complaintTypes={complaintTypes}
+            />
 
             <Dialog
                 open={openDeleteDialog}
-                onOpenChange={(open) => !open && setOpenDeleteDialog(false)}
+                onOpenChange={(isOpen) => !isOpen && setOpenDeleteDialog(false)}
             >
-                <DialogContent>
+                <DialogContent className="max-w-md">
                     <DialogHeader>
                         <DialogTitle>Delete Complaint</DialogTitle>
                     </DialogHeader>
-                    <p>
+                    <p className="text-sm text-muted-foreground">
                         Are you sure you want to delete{" "}
-                        <span className="font-semibold">
+                        <span className="font-semibold text-foreground">
                             {selectedComplaint?.title}
                         </span>
                         ? This action cannot be undone.
@@ -245,7 +93,13 @@ function Complaints() {
                                 selectedComplaint &&
                                 deleteMutation.mutate(selectedComplaint.id, {
                                     onSuccess: () => {
+                                        toast.success(
+                                            "Complaint deleted successfully",
+                                        );
                                         setOpenDeleteDialog(false);
+                                        queryClient.invalidateQueries({
+                                            queryKey: ["users", "me"],
+                                        });
                                         refetch();
                                     },
                                     onError: () => {
@@ -267,71 +121,95 @@ function Complaints() {
                 </DialogContent>
             </Dialog>
 
-            <div className="w-full py-0">
+            <Card className="w-full py-0 overflow-hidden">
                 <Table>
-                    <TableHeader className="bg-primary rounded-t-2xl">
+                    <TableHeader className="bg-primary">
                         <TableRow className="hover:bg-primary">
-                            <TableHead className="text-primary-foreground font-bold">
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                ID
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
                                 Title
                             </TableHead>
-                            <TableHead className="text-primary-foreground font-bold">
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
                                 Description
                             </TableHead>
-                            <TableHead className="text-primary-foreground font-bold">
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
                                 Status
                             </TableHead>
-                            <TableHead className="text-primary-foreground font-bold">
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
                                 Created At
                             </TableHead>
-                            <TableHead className="text-primary-foreground font-bold text-right">
+                            <TableHead className="text-primary-foreground font-bold font-poppins text-right">
                                 Actions
                             </TableHead>
                         </TableRow>
                     </TableHeader>
-                    <TableBody className="bg-secondary">
+                    <TableBody>
                         {isLoading ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={5}
-                                    className="py-6 text-center"
+                                    colSpan={6}
+                                    className="py-8 text-center"
                                 >
-                                    <Loader2 className="animate-spin w-4 h-4 mx-auto" />
+                                    <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                                        <Loader2 className="animate-spin w-4 h-4" />
+                                        Loading complaints...
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ) : isError ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={5}
-                                    className="py-6 text-center text-red-500"
+                                    colSpan={6}
+                                    className="py-8 text-center"
                                 >
-                                    Something went wrong!{" "}
-                                    <Button onClick={() => refetch()} size="sm">
-                                        Retry
-                                    </Button>
+                                    <div className="flex flex-col items-center gap-2">
+                                        <span className="text-destructive text-sm">
+                                            Failed to load complaints.
+                                        </span>
+                                        <Button
+                                            onClick={() => refetch()}
+                                            size="sm"
+                                        >
+                                            Retry
+                                        </Button>
+                                    </div>
                                 </TableCell>
                             </TableRow>
-                        ) : !data || data?.length === 0 ? (
+                        ) : !data || data.length === 0 ? (
                             <TableRow>
                                 <TableCell
-                                    colSpan={5}
-                                    rowSpan={3}
-                                    className="py-8 text-muted-foreground text-center"
+                                    colSpan={6}
+                                    className="py-10 text-muted-foreground text-center"
                                 >
-                                    No complaints found.
+                                    No complaints found. Click &ldquo;New
+                                    Complaint&rdquo; to lodge your first one.
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            data?.map((complaint: Complaint) => (
+                            data.map((complaint: Complaint) => (
                                 <TableRow key={complaint.id}>
-                                    <TableCell>{complaint.title}</TableCell>
-                                    <TableCell>
+                                    <TableCell className="font-medium">
+                                        #{complaint.id}
+                                    </TableCell>
+                                    <TableCell className="font-medium max-w-[240px] truncate">
+                                        {complaint.title}
+                                    </TableCell>
+                                    <TableCell className="max-w-[300px] truncate text-muted-foreground">
                                         {complaint.description}
                                     </TableCell>
-                                    <TableCell>{complaint.status}</TableCell>
                                     <TableCell>
-                                        {new Date(
-                                            complaint.createdAt,
-                                        ).toLocaleDateString()}
+                                        <StatusBadge
+                                            status={complaint.status}
+                                        />
+                                    </TableCell>
+                                    <TableCell className="text-sm text-muted-foreground">
+                                        {complaint.createdAt
+                                            ? new Date(
+                                                  complaint.createdAt,
+                                              ).toLocaleDateString()
+                                            : "-"}
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <OptionsButton
@@ -351,7 +229,7 @@ function Complaints() {
                                                 {
                                                     name: "Delete",
                                                     icon: (
-                                                        <Trash2 className="w-4 h-4" />
+                                                        <Trash2 className="w-4 h-4 text-destructive" />
                                                     ),
                                                     handler: () => {
                                                         setSelectedComplaint(
@@ -370,7 +248,7 @@ function Complaints() {
                         )}
                     </TableBody>
                 </Table>
-            </div>
+            </Card>
         </div>
     );
 }

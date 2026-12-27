@@ -9,22 +9,24 @@ function StudentDashboard() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center gap-2 text-muted-foreground p-6">
+            <div className="flex items-center justify-center h-64 gap-2 text-muted-foreground p-6">
                 <Loader2 className="animate-spin h-4 w-4" /> Loading...
             </div>
         );
     }
 
     if (error || !data) {
-        return <div className="text-red-500 p-6">Failed to load user data</div>;
+        return <div className="text-destructive p-6">Failed to load user data</div>;
     }
 
     return (
-        <div className="min-h-screen w-full p-4 sm:p-6 space-y-6">
+        <div className="w-full p-5 sm:p-6 space-y-6">
             <div>
-                <h1 className="text-2xl font-semibold">Student Dashboard</h1>
-                <p className="text-muted-foreground text-sm">
-                    Overview of your profile and complaints
+                <h1 className="text-3xl font-bold font-poppins tracking-tight">
+                    Student Dashboard
+                </h1>
+                <p className="text-muted-foreground text-sm mt-1">
+                    Overview of your profile and submitted grievances
                 </p>
             </div>
 
@@ -46,13 +48,11 @@ function StudentDashboard() {
                 />
             </div>
 
-            <div className="bg-muted rounded-2xl shadow-sm p-4">
-                <RecentComplaintsTable
-                    recentComplaints={
-                        data.complaintDetails?.recentComplaints ?? []
-                    }
-                />
-            </div>
+            <RecentComplaintsTable
+                recentComplaints={
+                    data.complaintDetails?.recentComplaints ?? []
+                }
+            />
         </div>
     );
 }

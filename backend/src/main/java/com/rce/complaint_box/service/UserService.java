@@ -9,6 +9,7 @@ import java.util.Optional;
 import com.rce.complaint_box.exception.AppException;
 import com.rce.complaint_box.exception.ConflictException;
 import com.rce.complaint_box.exception.NotFoundException;
+import com.rce.complaint_box.exception.UnauthorizedException;
 import com.rce.complaint_box.exception.ValidationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -50,6 +51,10 @@ public class UserService {
         if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             throw new AppException(ResponseCode.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED,
                     "Invalid username or password.");
+        }
+
+        if (user.isBanned()) {
+            throw new UnauthorizedException("Your account has been suspended. Please contact an administrator.");
         }
 
         String token = jwtUtils.generateToken(user.getUsername(), Map.of("role", user.getRole()),

@@ -49,21 +49,27 @@ public class ComplaintRepositoryImpl implements ComplaintCustomRepository {
 
         if (q.employeeID != null && !q.employeeID.isBlank()) {
             var userOpt = userRepository.findByMentorDetailsEmployeeID(q.employeeID);
-            if (userOpt.isPresent()) {
-                var user = userOpt.get();
-                List<Criteria> orList = new ArrayList<>();
+            if (userOpt.isEmpty() || userOpt.get().getMentorDetails() == null
+                    || userOpt.get().getMentorDetails().getAssignedDepartments() == null) {
+                return List.of();
+            }
 
-                user.getMentorDetails().getAssignedDepartments().forEach(department -> {
+            var user = userOpt.get();
+            List<Criteria> orList = new ArrayList<>();
+
+            user.getMentorDetails().getAssignedDepartments().forEach(department -> {
+                if (department.getSections() != null) {
                     department.getSections().forEach(section -> {
                         orList.add(Criteria.where("raisedFromDepartment").is(department.getCode())
                                 .and("raisedFromSection").is(section));
                     });
-                });
-
-                if (!orList.isEmpty()) {
-                    query.addCriteria(new Criteria().orOperator(orList));
                 }
+            });
+
+            if (orList.isEmpty()) {
+                return List.of();
             }
+            query.addCriteria(new Criteria().orOperator(orList));
         }
 
         if (q.lastID != null) {

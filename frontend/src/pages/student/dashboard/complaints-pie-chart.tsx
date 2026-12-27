@@ -39,7 +39,7 @@ function ComplaintsPieChart({ complaintDetails }: ComplaintsPieChartProps) {
 
             <CardContent className="flex-1">
                 {total === 0 ? (
-                    <div className="flex h-full items-center justify-center text-muted-foreground">
+                    <div className="flex min-h-[260px] items-center justify-center text-muted-foreground text-sm">
                         No complaints to display
                     </div>
                 ) : (
@@ -50,8 +50,8 @@ function ComplaintsPieChart({ complaintDetails }: ComplaintsPieChartProps) {
                                     data={chartData}
                                     dataKey="value"
                                     nameKey="name"
-                                    innerRadius="40%"
-                                    outerRadius="70%"
+                                    innerRadius="55%"
+                                    outerRadius="80%"
                                     paddingAngle={2}
                                 >
                                     {chartData.map((_, index) => (
@@ -61,12 +61,23 @@ function ComplaintsPieChart({ complaintDetails }: ComplaintsPieChartProps) {
                                         />
                                     ))}
                                     <Label
-                                        value={`${total} Complaints`}
+                                        value={`${total} Total`}
                                         position="center"
-                                        className="fill-foreground text-xl md:text-2xl font-bold"
+                                        className="fill-foreground text-lg font-bold"
                                     />
                                 </Pie>
-                                <Tooltip />
+                                <Tooltip
+                                    contentStyle={{
+                                        backgroundColor: "var(--popover)",
+                                        borderColor: "var(--border)",
+                                        color: "var(--popover-foreground)",
+                                        borderRadius: "8px",
+                                        fontSize: "12px",
+                                    }}
+                                    itemStyle={{
+                                        color: "var(--popover-foreground)",
+                                    }}
+                                />
                                 <Legend verticalAlign="bottom" height={36} />
                             </PieChart>
                         </ResponsiveContainer>

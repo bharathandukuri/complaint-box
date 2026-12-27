@@ -2,9 +2,10 @@ import { useState, memo, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Loader2, Eye, Pencil, Trash2, Plus } from "lucide-react";
+import { Loader2, Eye, Pencil, Trash2, Plus, Layers } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/badge";
 
 import Dialog from "@/components/dialog";
 import OptionsButton from "@/components/options-button";
@@ -42,41 +43,57 @@ const ComplaintList = memo(
 
         return (
             <ul className="space-y-3">
-                {complaints.map((c: ComplaintType) => (
-                    <li
-                        key={c.id}
-                        className="border rounded-lg p-4 hover:bg-muted/50 flex justify-between"
-                    >
-                        <div>
-                            <h3 className="font-semibold">{c.title}</h3>
-                            <p className="text-sm text-muted-foreground">
-                                {c.description}
-                            </p>
-                        </div>
+                {complaints.map((c: ComplaintType) => {
+                    const fieldCount = Array.isArray(c.fields)
+                        ? c.fields.length
+                        : 0;
+                    return (
+                        <li
+                            key={c.id}
+                            className="border rounded-lg p-4 hover:bg-muted/50 flex items-center justify-between gap-4 transition-colors"
+                        >
+                            <div className="min-w-0 space-y-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <h3 className="font-semibold text-base">
+                                        {c.title}
+                                    </h3>
+                                    <Badge
+                                        variant="secondary"
+                                        className="text-xs gap-1"
+                                    >
+                                        <Layers className="w-3 h-3" />
+                                        {fieldCount} elements
+                                    </Badge>
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                    {c.description}
+                                </p>
+                            </div>
 
-                        <OptionsButton
-                            options={[
-                                {
-                                    name: "View",
-                                    icon: <Eye className="w-4 h-4" />,
-                                    handler: () => onView(c),
-                                },
-                                {
-                                    name: "Edit",
-                                    icon: <Pencil className="w-4 h-4" />,
-                                    handler: () => onEdit(c),
-                                },
-                                {
-                                    name: "Delete",
-                                    icon: (
-                                        <Trash2 className="w-4 h-4 text-red-500" />
-                                    ),
-                                    handler: () => onDelete(c),
-                                },
-                            ]}
-                        />
-                    </li>
-                ))}
+                            <OptionsButton
+                                options={[
+                                    {
+                                        name: "Preview Form",
+                                        icon: <Eye className="w-4 h-4" />,
+                                        handler: () => onView(c),
+                                    },
+                                    {
+                                        name: "Edit Builder",
+                                        icon: <Pencil className="w-4 h-4" />,
+                                        handler: () => onEdit(c),
+                                    },
+                                    {
+                                        name: "Delete",
+                                        icon: (
+                                            <Trash2 className="w-4 h-4 text-destructive" />
+                                        ),
+                                        handler: () => onDelete(c),
+                                    },
+                                ]}
+                            />
+                        </li>
+                    );
+                })}
             </ul>
         );
     },
@@ -122,7 +139,7 @@ export default function ComplaintTypes() {
     const [viewing, setViewing] = useState<ComplaintType | null>(null);
 
     return (
-        <div className="p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-5">
             <Dialog
                 open={!!viewing}
                 onOpenChange={() => setViewing(null)}
@@ -198,27 +215,41 @@ export default function ComplaintTypes() {
                 />
             )}
 
-            <div className="flex justify-between">
-                <h2 className="text-3xl font-bold">Complaint Types</h2>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold font-poppins tracking-tight">
+                        Complaint Types
+                    </h1>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        Design dynamic, schema-driven complaint forms with
+                        drag-and-drop fields
+                    </p>
+                </div>
                 <Button
                     onClick={() => {
                         setFormBuilderMode("add");
                         setShowFormBuilder(true);
                     }}
+                    className="gap-2"
                 >
-                    <Plus />
+                    <Plus className="w-4 h-4" />
                     New Complaint Type
                 </Button>
             </div>
 
             <Input
-                placeholder="Search..."
+                placeholder="Search complaint types..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
             />
 
             <Card className="p-5">
-                {isLoading && <Loader2 className="animate-spin" />}
+                {isLoading && (
+                    <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
+                        <Loader2 className="animate-spin w-5 h-5" />
+                        Loading complaint types...
+                    </div>
+                )}
                 {isError && (
                     <Alert
                         variant={"destructive"}

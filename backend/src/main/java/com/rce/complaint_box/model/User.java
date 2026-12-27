@@ -11,6 +11,7 @@ import org.springframework.data.mongodb.core.index.IndexDirection;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.rce.complaint_box.model.enums.Role;
 import com.rce.complaint_box.dto.UserDTO;
 import com.rce.complaint_box.model.enums.Gender;
@@ -40,6 +41,7 @@ public class User {
     @Indexed(unique = true)
     private String email;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     @Indexed
@@ -128,7 +130,15 @@ public class User {
             this.setMentorDetails(null);
         } else if (effectiveRole == Role.MENTOR) {
             if (newUser.getMentorDetails() != null) {
+                var existingAssignments = this.mentorDetails != null
+                        ? this.mentorDetails.getAssignedDepartments()
+                        : null;
                 this.setMentorDetails(newUser.getMentorDetails());
+                if ((this.mentorDetails.getAssignedDepartments() == null
+                        || this.mentorDetails.getAssignedDepartments().isEmpty())
+                        && existingAssignments != null && !existingAssignments.isEmpty()) {
+                    this.mentorDetails.setAssignedDepartments(existingAssignments);
+                }
             }
             this.setStudentDetails(null);
         } else {
@@ -168,7 +178,15 @@ public class User {
             this.setMentorDetails(null);
         } else if (effectiveRole == Role.MENTOR) {
             if (newUser.getMentorDetails() != null) {
+                var existingAssignments = this.mentorDetails != null
+                        ? this.mentorDetails.getAssignedDepartments()
+                        : null;
                 this.setMentorDetails(newUser.getMentorDetails());
+                if ((this.mentorDetails.getAssignedDepartments() == null
+                        || this.mentorDetails.getAssignedDepartments().isEmpty())
+                        && existingAssignments != null && !existingAssignments.isEmpty()) {
+                    this.mentorDetails.setAssignedDepartments(existingAssignments);
+                }
             }
             this.setStudentDetails(null);
         } else {

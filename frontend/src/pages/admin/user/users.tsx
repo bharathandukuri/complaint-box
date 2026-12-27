@@ -40,6 +40,7 @@ import UserDialog from "./user-form-dialog";
 import DeleteUserDialog from "./delete-user-dialog";
 import MentorAssignmentsDialog from "./mentor-assignments-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 
 function Users() {
     const navigate = useNavigate();
@@ -190,7 +191,7 @@ function Users() {
         );
     }
     return (
-        <div className="flex flex-col p-5 space-y-5">
+        <div className="flex flex-col p-5 sm:p-6 space-y-5">
             <UserDialog
                 departments={departments ?? []}
                 type="edit"
@@ -215,13 +216,21 @@ function Users() {
                 departments={departments}
             />
 
-            <div className="flex justify-between items-center">
-                <h1 className="text-3xl font-bold font-poppins">Users</h1>
+            <div className="flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold font-poppins tracking-tight">
+                        Users
+                    </h1>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        Manage students, mentors, administrators, and mentor
+                        section scopes
+                    </p>
+                </div>
                 <UserDialog departments={departments ?? []} type="add" />
             </div>
 
-            <Card className="p-4 flex gap-1">
-                <div className="flex flex-col md:flex-row items-center gap-4">
+            <Card className="p-4 gap-4">
+                <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
                     <InputGroup className="flex-1 w-full">
                         <InputGroupAddon>
                             <Search className="h-4 w-4 text-muted-foreground" />
@@ -235,8 +244,8 @@ function Users() {
                         />
                     </InputGroup>
 
-                    <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-muted-foreground">
+                    <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
                             Search by:
                         </span>
                         <Select
@@ -262,25 +271,27 @@ function Users() {
                         </Select>
                     </div>
                 </div>
-                <div className="flex flex-row items-center gap-4 mt-4 flex-wrap">
-                    <span className="text-sm font-medium text-muted-foreground">
-                        Role:
-                    </span>
-                    <Select value={role} onValueChange={(e) => setRole(e)}>
-                        <SelectTrigger>
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="ALL">All roles</SelectItem>
-                            <SelectItem value="STUDENT">Student</SelectItem>
-                            <SelectItem value="MENTOR">Mentor</SelectItem>
-                            <SelectItem value="ADMIN">Admin</SelectItem>
-                        </SelectContent>
-                    </Select>
+                <div className="flex flex-row items-center gap-3 flex-wrap">
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-muted-foreground">
+                            Role:
+                        </span>
+                        <Select value={role} onValueChange={(e) => setRole(e)}>
+                            <SelectTrigger className="w-[130px]">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="ALL">All roles</SelectItem>
+                                <SelectItem value="STUDENT">Student</SelectItem>
+                                <SelectItem value="MENTOR">Mentor</SelectItem>
+                                <SelectItem value="ADMIN">Admin</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
 
                     {role === "STUDENT" && (
                         <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-muted-foreground">
+                            <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
                                 Academic Year:
                             </span>
                             <Input
@@ -294,26 +305,33 @@ function Users() {
                         </div>
                     )}
 
-                    <span className="text-sm font-medium text-muted-foreground">
-                        Department:
-                    </span>
-                    <Select value={department} onValueChange={setDepartment}>
-                        <SelectTrigger>
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="ALL">All departments</SelectItem>
-                            {departments?.map((dept) => (
-                                <SelectItem key={dept.code} value={dept.code}>
-                                    {dept.name}
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-muted-foreground">
+                            Department:
+                        </span>
+                        <Select value={department} onValueChange={setDepartment}>
+                            <SelectTrigger className="w-[180px]">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="ALL">
+                                    All departments
                                 </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                                {departments?.map((dept) => (
+                                    <SelectItem
+                                        key={dept.code}
+                                        value={dept.code}
+                                    >
+                                        {dept.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
 
                     {department !== "ALL" && (
-                        <>
-                            <span className="text-sm font-medium text-muted-foreground">
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium text-muted-foreground">
                                 Section:
                             </span>
                             <Select value={section} onValueChange={setSection}>
@@ -336,50 +354,53 @@ function Users() {
                                         ))}
                                 </SelectContent>
                             </Select>
-                        </>
+                        </div>
                     )}
 
-                    <span className="text-sm font-medium text-muted-foreground">
-                        Size:
-                    </span>
-                    <Select value={size} onValueChange={setSize}>
-                        <SelectTrigger className="w-[100px]">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="5">5</SelectItem>
-                            <SelectItem value="10">10</SelectItem>
-                            <SelectItem value="20">20</SelectItem>
-                            <SelectItem value="50">50</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-muted-foreground">
+                            Size:
+                        </span>
+                        <Select value={size} onValueChange={setSize}>
+                            <SelectTrigger className="w-[80px]">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="5">5</SelectItem>
+                                <SelectItem value="10">10</SelectItem>
+                                <SelectItem value="20">20</SelectItem>
+                                <SelectItem value="50">50</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
                 </div>
             </Card>
 
-            <Table>
-                <TableHeader className="bg-primary">
-                    <TableRow className="hover:bg-primary">
-                        <TableHead className="text-primary-foreground font-bold">
-                            ID
-                        </TableHead>
-                        <TableHead className="text-primary-foreground font-bold">
-                            NAME
-                        </TableHead>
-                        <TableHead className="text-primary-foreground font-bold">
-                            USERNAME/EMAIL
-                        </TableHead>
-                        <TableHead className="text-primary-foreground font-bold">
-                            ROLE
-                        </TableHead>
-                        <TableHead className="text-primary-foreground font-bold">
-                            DEPT/ID
-                        </TableHead>
-                        <TableHead className="text-primary-foreground font-bold text-right">
-                            ACTIONS
-                        </TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody className="bg-secondary">
+            <Card className="w-full py-0 overflow-hidden">
+                <Table>
+                    <TableHeader className="bg-primary">
+                        <TableRow className="hover:bg-primary">
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                ID
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                Name
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                Username / Email
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                Role
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins">
+                                Dept / ID
+                            </TableHead>
+                            <TableHead className="text-primary-foreground font-bold font-poppins text-right">
+                                Actions
+                            </TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
                     {isUsersLoading ? (
                         <TableRow>
                             <TableCell
@@ -453,6 +474,7 @@ function Users() {
                     )}
                 </TableBody>
             </Table>
+            </Card>
         </div>
     );
 }
@@ -496,27 +518,39 @@ const UserRow = ({
     }
     return (
         <TableRow key={user.id}>
-            <TableCell>{user.id}</TableCell>
-            <TableCell className="flex items-center gap-2">
-                {user.profilePic ? (
-                    <Avatar className="h-8 w-8">
-                        <AvatarImage src={user.profilePic} alt={user.name} />
-                        <AvatarFallback>
-                            {user.name ? (
-                                user.name.charAt(0).toUpperCase()
-                            ) : (
-                                <UserIcon className="h-4 w-4" />
-                            )}
-                        </AvatarFallback>
-                    </Avatar>
-                ) : (
-                    <UserCircle2 className="w-8 h-8 text-muted-foreground" />
-                )}
-                <span>{user.name}</span>
+            <TableCell className="font-medium">#{user.id}</TableCell>
+            <TableCell>
+                <div className="flex items-center gap-3">
+                    {user.profilePic ? (
+                        <Avatar className="h-8 w-8 border">
+                            <AvatarImage
+                                src={user.profilePic}
+                                alt={user.name}
+                            />
+                            <AvatarFallback>
+                                {user.name ? (
+                                    user.name.charAt(0).toUpperCase()
+                                ) : (
+                                    <UserIcon className="h-4 w-4" />
+                                )}
+                            </AvatarFallback>
+                        </Avatar>
+                    ) : (
+                        <UserCircle2 className="w-8 h-8 text-muted-foreground shrink-0" />
+                    )}
+                    <div className="flex items-center gap-2">
+                        <span className="font-medium">{user.name}</span>
+                        {user.banned && (
+                            <Badge variant="destructive" className="text-[10px]">
+                                Banned
+                            </Badge>
+                        )}
+                    </div>
+                </div>
             </TableCell>
             <TableCell>
                 <div className="flex flex-col">
-                    <span>{user.username}</span>
+                    <span className="font-medium">{user.username}</span>
                     <span className="text-xs text-muted-foreground">
                         {user.email}
                     </span>
@@ -524,15 +558,15 @@ const UserRow = ({
             </TableCell>
             <TableCell>
                 <span
-                    className={`px-2 py-1 rounded-full text-xs font-semibold truncate
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-semibold truncate
                         ${
                             user.role === "ADMIN"
-                                ? "bg-red-100/10 text-red-600"
+                                ? "bg-red-500/15 text-red-600 dark:text-red-400"
                                 : user.role === "MENTOR"
-                                  ? "bg-blue-100/10 text-blue-600"
+                                  ? "bg-blue-500/15 text-blue-600 dark:text-blue-400"
                                   : user.role === "STUDENT"
-                                    ? "bg-green-100/10 text-green-600"
-                                    : "bg-gray-100/10 text-gray-600"
+                                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                    : "bg-muted text-muted-foreground"
                         }`}
                 >
                     {user.role}
@@ -540,13 +574,12 @@ const UserRow = ({
             </TableCell>
             <TableCell>
                 <div className="flex flex-col">
-                    <span>
+                    <span className="font-medium">
                         {user.studentDetails?.department &&
                         user.studentDetails?.section
                             ? `${user.studentDetails.department}-${user.studentDetails.section}`
-                            : user.mentorDetails?.department &&
-                                user.mentorDetails?.section
-                              ? `${user.mentorDetails.department}-${user.mentorDetails.section}`
+                            : user.mentorDetails?.department
+                              ? user.mentorDetails.department
                               : "N/A"}
                     </span>
 
